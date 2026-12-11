@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Christmas Emoji Pictionary</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 30%, #2a5a3c 0%, #143222 70%);
+    color: #fff;
+    display: flex; flex-direction: column;
+    height: 100dvh; overflow: hidden; user-select: none;
+  }
+  header { text-align: center; padding: 16px 12px 0; }
+  header h1 { margin: 0; font-size: 1.15rem; color: #ffd6d6; letter-spacing: .5px; }
+  #progress { margin-top: 6px; font-size: .95rem; opacity: .8; }
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 12px;
+  }
+  #label { font-size: 1rem; text-transform: uppercase; letter-spacing: 3px; opacity: .7; margin-bottom: 14px; }
+  #emoji { font-size: min(22vw, 140px); line-height: 1.25; word-break: break-word; }
+  #answer { font-size: min(10vw, 56px); font-weight: 800; color: #ffd84d; line-height: 1.2; }
+  #small-emoji { font-size: min(11vw, 64px); margin-top: 18px; opacity: .9; }
+  .hidden { display: none !important; }
+  footer { display: flex; gap: 12px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  button {
+    border: 0; border-radius: 18px; font-size: 1.3rem; font-weight: 700;
+    padding: 22px 0; color: #fff; cursor: pointer;
+  }
+  #back { flex: 1; background: rgba(255,255,255,.15); }
+  #next { flex: 3; background: #c62834; box-shadow: 0 6px 0 #8a1820; }
+  #next:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a1820; }
+  #back:disabled { opacity: .3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎄 Christmas Movie Emoji Pictionary 🎄</h1>
+  <div id="progress"></div>
+</header>
+<main>
+  <div id="label"></div>
+  <div id="emoji"></div>
+  <div id="answer" class="hidden"></div>
+  <div id="small-emoji" class="hidden"></div>
+</main>
+<footer>
+  <button id="back">Back</button>
+  <button id="next">Next</button>
+</footer>
+<script>
+const clues = [
+  ["🏠👦🏻🚨", "Home Alone"],
+  ["🧝‍♂️🍝🏙️", "Elf"],
+  ["🟢😠🎄", "How the Grinch Stole Christmas"],
+  ["🚂❄️🎅", "The Polar Express"],
+  ["💡🚗👨‍👩‍👧‍👦🐿️", "National Lampoon's Christmas Vacation"],
+  ["🔫👁️🧒🏻🎁", "A Christmas Story"],
+  ["👻👻👻💰👴", "A Christmas Carol"],
+  ["🏢💥👮‍♂️🎄", "Die Hard"],
+  ["💘🇬🇧✈️", "Love Actually"],
+  ["🎃💀🎄", "The Nightmare Before Christmas"]
+];
+// Steps: 0 = start screen, then clue/answer pairs, then end screen
+const total = clues.length * 2 + 2;
+let step = 0;
+const $ = id => document.getElementById(id);
+
+function render() {
+  const label = $("label"), emoji = $("emoji"), answer = $("answer"), small = $("small-emoji");
+  answer.classList.add("hidden"); small.classList.add("hidden"); emoji.classList.remove("hidden");
+  $("back").disabled = step === 0;
+
+  if (step === 0) {
+    label.textContent = "Ready?";
+    emoji.textContent = "🎅🎬";
+    $("progress").textContent = "Split into 2 teams. First to shout the movie wins the point!";
+    $("next").textContent = "Start";
+    return;
+  }
+  if (step === total - 1) {
+    label.textContent = "That's a wrap!";
+    emoji.textContent = "🏆🎉";
+    $("progress").textContent = "Tally the points. Tie? Name 5 reindeer in 10 seconds!";
+    $("next").textContent = "Restart";
+    return;
+  }
+  const i = Math.floor((step - 1) / 2);
+  const isAnswer = (step - 1) % 2 === 1;
+  const [e, a] = clues[i];
+  $("progress").textContent = `Movie ${i + 1} of ${clues.length}`;
+  if (!isAnswer) {
+    label.textContent = "Guess the movie";
+    emoji.textContent = e;
+    $("next").textContent = "Show Answer";
+  } else {
+    label.textContent = "Answer";
+    emoji.classList.add("hidden");
+    answer.textContent = a; answer.classList.remove("hidden");
+    small.textContent = e; small.classList.remove("hidden");
+    $("next").textContent = i === clues.length - 1 ? "Finish" : "Next Movie";
+  }
+}
+$("next").onclick = () => { step = step === total - 1 ? 0 : step + 1; render(); };
+$("back").onclick = () => { if (step > 0) { step--; render(); } };
+render();
+</script>
+</body>
+</html>
